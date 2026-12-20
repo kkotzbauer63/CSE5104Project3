@@ -1,0 +1,152 @@
+% Edit the text and benchmark values here. Keep figures/ beside this file.
+% Build from this directory with latexmk -pdf experiment-card.tex.
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[top=0.43in,bottom=0.38in,left=0.53in,right=0.53in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.96]{helvet}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,tabularx,enumitem,amssymb}
+\usepackage[colorlinks=true,urlcolor=teal,
+  pdftitle={Mapping supercell environments},
+  pdfsubject={CSE5104 Project 3 Experiment Card}]{hyperref}
+
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\fboxsep}{8pt}
+\graphicspath{{figures/}}
+
+\definecolor{ink}{HTML}{142631}
+\definecolor{muted}{HTML}{425966}
+\definecolor{teal}{HTML}{195971}
+\definecolor{rule}{HTML}{CAD8DD}
+\definecolor{pale}{HTML}{EEF4F6}
+\definecolor{highlight}{HTML}{E4F1F3}
+\definecolor{stpboth}{HTML}{167B74}
+\definecolor{stpeff}{HTML}{2864A6}
+\definecolor{stpfix}{HTML}{B4542E}
+\definecolor{stpneither}{HTML}{715893}
+\definecolor{stpother}{HTML}{879FAA}
+
+\newcommand{\cardheading}[1]{{\fontsize{13}{15}\selectfont\bfseries #1}}
+\newcommand{\cardnote}[1]{{\fontsize{8.5}{10.5}\selectfont\color{muted}#1}}
+\newcommand{\stpmap}[2]{%
+  \begin{minipage}[t]{0.319\linewidth}
+    \centering\small\textbf{#1}\par\vspace{4pt}
+    \includegraphics[width=\linewidth]{#2}
+  \end{minipage}}
+\newcommand{\legendentry}[3]{\textcolor{#1}{\ensuremath{#2}}\hspace{3pt}#3}
+
+\begin{document}
+\color{ink}
+% Body text size; minipages and tables reuse \normalbaselineskip, so set it too.
+\fontsize{9}{10.5}\selectfont\setlength{\normalbaselineskip}{10.5pt}
+{\fontsize{8.8}{10}\selectfont\bfseries\color{teal} CSE5104 PROJECT 3 \enspace  \enspace Kevin Kotzbauer\par}
+\vspace{8pt}
+{\fontsize{28}{30}\selectfont\bfseries Mapping supercell environments}\par
+\vspace{9pt}
+
+\colorbox{pale}{%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+    {\fontsize{11.5}{13}\selectfont\bfseries\color{teal} Dataset and setup}\par\vspace{4pt}
+    \textbf{Source:} Warren et al. (2021) U.S. right-moving severe-supercell model proximity soundings (2005--2015); \textbf{11,483} total (1,256 \mbox{F/EF2--5}, 5,334 \mbox{F/EF0--1}, 4,893 hail/wind-only). 
+    
+    \textbf{Task:} Exploratory in-sample comparison of 2D UMAP
+    vs.\ PCA and NMF on local neighborhood preservation; report labels and STP
+    scores are overlays only. Both variants fit 11,443 soundings (40 with uncalculable
+    effective shear excluded) with min--max scaling and score geometry on the same 2,486 seeded sample.\par\vspace{4pt}
+    {\fontsize{8.5}{11}\selectfont
+    \textbf{Features:} 13 scaled inputs (12 physical variables). 10 shared between all STP types and visualization methods (
+    \texttt{ml100\_cape}, \texttt{ml100\_cin}, \texttt{ml100\_lcl}, \texttt{mlcape03},
+    \texttt{lr03}, \texttt{srw01}, \texttt{srw36}, \texttt{eil\_depth}, \texttt{srh500},
+    \texttt{swv\_frac\_low} which includes buoyancy, lapse rate, storm-relative flow, inflow depth, streamwise
+    vorticity).
+    3 swapped kinematic features between sets. sign-split helicity (+/$-$, for NMF nonnegativity)
+    and bulk wind difference using either fixed-layer (\texttt{srh01}, \texttt{bwd06}) or
+    effective-layer (\texttt{esrh}, \texttt{ebwd}) values.}
+  \end{minipage}}
+\par\vspace{9pt}
+
+\cardheading{2D neighborhood benchmark}\hfill
+\cardnote{13 scaled features \enspace\textbar\enspace \(k=15\) nearest neighbors \enspace\textbar\enspace Fit time in parentheses}\par
+\vspace{6pt}
+{
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{6pt}
+\arrayrulecolor{rule}
+\begin{tabularx}{\linewidth}{l *{4}{>{\raggedleft\arraybackslash}X}}
+\rowcolor{pale}
+  & \multicolumn{2}{c}{\textbf{\textcolor{teal}{Fixed-layer kinematics}}}
+  & \multicolumn{2}{c}{\textbf{\textcolor{teal}{Effective-layer kinematics}}} \\
+\rowcolor{pale}
+\textbf{Method} & \textbf{Retained} & \textbf{Trustworthiness}
+                & \textbf{Retained} & \textbf{Trustworthiness} \\ \hline
+PCA \cardnote{(0.002 s)}   & 12.5\% & 0.835 & 12.1\% & 0.830 \\
+NMF \cardnote{(0.03--0.06 s)}   &  9.2\% & 0.776 &  9.1\% & 0.775 \\ \hline
+\rowcolor{highlight}
+\textbf{UMAP} \cardnote{(2.74--2.75 s)} & \textbf{26.2\%} & \textbf{0.924}
+              & \textbf{25.6\%} & \textbf{0.915} \\
+\bottomrule
+\end{tabularx}\par
+}
+\vspace{9pt}
+
+\cardheading{Fixed vs.\ effective Significant Tornado Parameter (STP)}\par\vspace{4pt}
+Same 13-column effective-input maps for both scores. Highlights show the 285
+significant tornado soundings (\mbox{F/EF2--5}) in high shear and low CAPE environments (HSLC).\par
+\vspace{8pt}
+\noindent\stpmap{PCA}{pca.pdf}\hfill\stpmap{NMF}{nmf.pdf}\hfill\stpmap{UMAP}{umap.pdf}\par
+\vspace{6pt}
+{\centering\fontsize{8.4}{10.5}\selectfont
+  \legendentry{stpboth}{\bullet}{Both \(\ge 1\) (28)}\enspace
+  \legendentry{stpeff}{\blacktriangle}{Effective only \(\ge 1\) (23)}\enspace
+  \legendentry{stpfix}{\blacksquare}{Fixed only \(\ge 1\) (72)}\enspace
+  \legendentry{stpneither}{\blacklozenge}{Both \(<1\) (162)}\enspace
+  \legendentry{stpother}{\bullet}{Other soundings}\par}
+\vspace{5pt}
+\cardnote{HSLC uses archived mixed-layer CAPE \(\le 500\) J/kg and
+0--6 km bulk wind difference \(\ge 18\) m/s.}\par
+
+\vspace{7pt}
+{\color{rule}\hrule height 0.5pt}
+\vspace{7pt}
+\cardheading{Key analytical takeaways}\par\vspace{6pt}
+
+\begin{minipage}[t]{0.625\linewidth}
+\vspace{0pt}
+\begin{itemize}[leftmargin=11pt,label=\textcolor{teal}{\textbullet},
+                labelsep=5pt,topsep=0pt,partopsep=0pt,parsep=0pt,itemsep=5.5pt]
+  \item \textbf{UMAP is best for keeping 2D local structure:} It more than doubled PCA's retained
+  neighbors (25.6--26.2\% vs.\ 12.1--12.5\%) and led in trustworthiness (0.915--0.924
+  vs.\ 0.830--0.835) at \(k = 5, 15, 30, 50\) across both kinematic STP pairs.
+
+  \item \textbf{Compute and dimension trade-off:} PCA ran over 1,000\(\times\) faster
+  (0.002 s vs.\ 2.74--2.75 s) and overtook UMAP at higher dimensions (10D, \(k = 15\): PCA 79.3\% vs.\ UMAP 37.2\% retained).
+
+  \item \textbf{Fixed STP is slightly better than Effective STP:} ROC AUC was 0.695 for fixed layer STP vs.\ 0.651
+  for effective STP (72 fixed-only vs.\ 23 effective-only at STP \(\ge 1\)).
+
+  \item \textbf{Local failure mode:} On the 13-column effective-kinematics map,
+  133 of 2,486 soundings kept 0 of 15 input neighbors. Sounding 1050's 10th UMAP
+  neighbor ranked \#2,280 in input space (distance 0.83 vs.\ 0.18 for the closest input neighbor).
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}
+\vspace{1pt}
+\includegraphics[width=\linewidth]{failure-cases.pdf}
+\end{minipage}
+\par
+
+\vfill
+{\color{rule}\hrule height 0.5pt}
+\vspace{6pt}
+{\fontsize{8}{11.3}\selectfont
+\href{https://doi.org/10.1175/MWR-D-21-0006.1}{Warren et al.\ (2021)}\enspace/\enspace
+\href{https://figshare.com/s/14bc7786a821522e975d}{Supercell SOMs archive}
+\hfill\textcolor{muted}{Analysis with \texttt{python -m supercell matched-sensitivity}}\par
+\href{https://unidata.github.io/MetPy/latest/api/generated/metpy.calc.significant_tornado.html}{Fixed STP}\enspace/\enspace
+\href{https://repository.library.noaa.gov/view/noaa/71013/noaa_71013_DS1.pdf\#page=21}{Effective STP}\par}
+\end{document}
